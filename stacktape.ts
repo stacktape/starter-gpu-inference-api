@@ -1,41 +1,41 @@
 import {
   BatchJob,
   Bucket,
-  CustomDockerfilePackaging,
+  DockerfilePackaging,
   HttpApiGateway,
   HttpApiIntegration,
+  JsBundleLambdaPackaging,
   LambdaFunction,
-  StacktapeLambdaBuildpackPackaging,
-  defineConfig
+  defineConfig,
 } from 'stacktape';
 
 export default defineConfig(() => {
   const apiGateway = new HttpApiGateway({
     cors: {
-      enabled: true
-    }
+      enabled: true,
+    },
   });
   const outputBucket = new Bucket({});
   const inferenceJob = new BatchJob({
     container: {
-      packaging: new CustomDockerfilePackaging({
-        buildContextPath: './job'
-      })
+      packaging: new DockerfilePackaging({
+        buildContextPath: './job',
+      }),
     },
     resources: {
       cpu: 4,
       memory: 16000,
-      gpu: 1
+      gpu: 1,
     },
     useSpotInstances: true,
     retryConfig: {
-      attempts: 2
+      attempts: 2,
     },
-    connectTo: [outputBucket]
+    connectTo: [outputBucket],
   });
   const triggerInference = new LambdaFunction({
-    packaging: new StacktapeLambdaBuildpackPackaging({
-      entryfilePath: './src/trigger.ts'
+    packaging: new JsBundleLambdaPackaging({
+      entryfilePath: './src/trigger.ts',
     }),
     memory: 512,
     connectTo: [inferenceJob],
@@ -43,12 +43,12 @@ export default defineConfig(() => {
       new HttpApiIntegration({
         httpApiGatewayName: 'apiGateway',
         path: '/infer',
-        method: 'POST'
-      })
-    ]
+        method: 'POST',
+      }),
+    ],
   });
 
   return {
-    resources: { apiGateway, outputBucket, inferenceJob, triggerInference }
+    resources: { apiGateway, outputBucket, inferenceJob, triggerInference },
   };
 });

@@ -9,14 +9,14 @@ const handler = async (event: { body: string }) => {
   const result = await sfn.send(
     new StartExecutionCommand({
       stateMachineArn,
-      input: JSON.stringify(body)
-    })
+      input: JSON.stringify(body),
+    }),
   );
 
   return {
     statusCode: 202,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: 'Inference job submitted', executionArn: result.executionArn })
+    body: JSON.stringify({ message: 'Inference job submitted', executionArn: result.executionArn }),
   };
 };
 
